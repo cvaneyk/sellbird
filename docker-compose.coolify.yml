@@ -1,0 +1,25 @@
+services:
+  sellbird:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: host
+    init: true
+    restart: unless-stopped
+    environment:
+      SELLBIRD_HOME: /app/data
+      CLAUDE_CONFIG_DIR: /app/data/claude
+      TZ: Europe/Madrid
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /app/data/claude
+        [ -e /app/data/prompts ] || cp -r /app/prompts /app/data/prompts
+        [ -e /app/data/skills ] || cp -r /app/skills /app/data/skills
+        [ -e /app/data/sellbird.yaml ] || cp /app/sellbird.yaml /app/data/sellbird.yaml
+        [ -e /app/data/.env ] || (umask 077; touch /app/data/.env)
+        exec python -m sellbird dashboard
+    volumes:
+      - sellbird-data:/app/data
+volumes:
+  sellbird-data:
